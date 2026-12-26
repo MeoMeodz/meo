@@ -45,19 +45,27 @@ local function label(p, value, pos, size, color, fontSize)
 end
 local frame = Instance.new("Frame")
 frame.Size = UDim2.fromOffset(220,284); frame.Position = UDim2.new(0.5,-110,0,40); frame.BackgroundColor3 = Color3.fromRGB(16,23,39); frame.BorderSizePixel=0; frame.Active=true; frame.Draggable=true; frame.Parent=gui; rounded(frame,12)
--- Nut an/hien menu: nut nay van con khi menu duoc an
+-- Nut An/Hien nam canh nut X va luon di theo menu khi keo.
+-- Nut nam ngoai frame de van con khi an bang thong tin.
 local toggle = Instance.new("TextButton")
 toggle.Name = "ToggleShardMenu"
-toggle.Size = UDim2.fromOffset(54,26)
-toggle.Position = UDim2.new(0.5,28,0,18)
+toggle.Size = UDim2.fromOffset(34,18)
 toggle.BackgroundColor3 = Color3.fromRGB(35,47,70)
 toggle.TextColor3 = Color3.new(1,1,1)
 toggle.Text = "Ẩn"
-toggle.TextSize = 12
+toggle.TextSize = 11
 toggle.Font = Enum.Font.GothamBold
-toggle.ZIndex = 10
+toggle.ZIndex = 20
 toggle.Parent = gui
-rounded(toggle,6)
+rounded(toggle,5)
+local function followMenu()
+    local p = frame.AbsolutePosition
+    local sz = frame.AbsoluteSize
+    toggle.Position = UDim2.fromOffset(p.X + sz.X - 60, p.Y - 22)
+end
+followMenu()
+frame:GetPropertyChangedSignal("Position"):Connect(followMenu)
+frame:GetPropertyChangedSignal("Size"):Connect(followMenu)
 toggle.MouseButton1Click:Connect(function()
     frame.Visible = not frame.Visible
     toggle.Text = frame.Visible and "Ẩn" or "Mở"
