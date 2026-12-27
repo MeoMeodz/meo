@@ -44,7 +44,6 @@ local function label(p, value, pos, size, color, fontSize)
  local t = Instance.new("TextLabel"); t.BackgroundTransparency = 1; t.Position = pos; t.Size = size; t.Text = value; t.TextColor3 = color; t.TextSize = fontSize; t.Font = Enum.Font.GothamBold; t.Parent = p; return t
 end
 local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(220,284); frame.Position = UDim2.new(0.5,-110,0,40); frame.BackgroundColor3 = Color3.fromRGB(16,23,39); frame.BorderSizePixel=0; frame.Active=true; frame.Draggable=true; frame.Parent=gui; rounded(frame,12)
 -- Nut An/Hien nam canh nut X va luon di theo menu khi keo.
 -- Nut nam ngoai frame de van con khi an bang thong tin.
 local toggle = Instance.new("TextButton")
@@ -70,6 +69,7 @@ toggle.MouseButton1Click:Connect(function()
     frame.Visible = not frame.Visible
     toggle.Text = frame.Visible and "Ẩn" or "Mở"
 end)
+frame.Size = UDim2.fromOffset(220,284); frame.Position = UDim2.new(0.5,-110,0,40); frame.BackgroundColor3 = Color3.fromRGB(16,23,39); frame.BorderSizePixel=0; frame.Active=true; frame.Draggable=true; frame.Parent=gui; rounded(frame,12)
 local stroke=Instance.new("UIStroke"); stroke.Color=Color3.fromRGB(35,47,70); stroke.Thickness=1; stroke.Parent=frame
 local function button(text, pos, size)
  local b=Instance.new("TextButton"); b.Position=pos; b.Size=size; b.BackgroundColor3=Color3.fromRGB(35,47,70); b.TextColor3=Color3.new(1,1,1); b.Text=text; b.TextSize=11; b.Font=Enum.Font.GothamBold; b.Parent=frame; rounded(b,5); return b
@@ -97,7 +97,14 @@ local function currency(y,title,color)
 end
 local beli=currency(198,"$ Beli",Color3.fromRGB(105,213,132)); local fragments=currency(236,"◆ Fragments",Color3.fromRGB(204,112,225))
 local selected="AUTO"
-local function readShard(o) if o:IsA("ValueBase") and type(o.Value)=="number" then return o.Name:match("^([^:]+):(.+)$") end end
+local function readShard(o)
+ if not o:IsA("ValueBase") or type(o.Value) ~= "number" then return nil end
+ local color, fruit = o.Name:match("^([^:]+):(.+)$")
+ if not color then return nil end
+ local key = color:lower():gsub("[%s_%-]", "")
+ local aliases = {yellow="Yellow", orange="Orange", green="Green", blue="Blue", prismatic="Prismatic", prism="Prismatic", rainbow="Prismatic", rainbowshard="Prismatic", prismaticshard="Prismatic"}
+ return aliases[key] or color, fruit
+end
 local function format(n) local sign=n<0 and "-" or ""; local s=tostring(math.floor(math.abs(n))); while true do local v,count=s:gsub("^(%d+)(%d%d%d)","%1,%2"); s=v; if count==0 then break end end; return sign..s end
 local function readNumber(name) local v=data:FindFirstChild(name); if v and v:IsA("ValueBase") and type(v.Value)=="number" then return format(v.Value) end; return "—" end
 local function equippedFruit()
@@ -108,18 +115,8 @@ end
 local function update()
  local totals={}; local current = selected; if selected=="AUTO" then current=equippedFruit() end
  for _,o in ipairs(shards:GetChildren()) do local color,fruit=readShard(o); if color and fruit and (current=="ALL FRUITS" or (current and current:lower()==fruit:lower())) then totals[color]=(totals[color] or 0)+o.Value end end
- for color,counter in pairs(counters) do counter.Text=(selected=="AUTO" and not current) and "—" or format(totals[color] or 0) end
+ for color,counter in pairs(counters) do local missing=(selected=="AUTO" and not current) or (color=="Prismatic" and totals[color]==nil); counter.Text=missing and "—" or format(totals[color] or 0) end
  beli.Text=readNumber("Beli"); fragments.Text=readNumber("Fragments")
 end
 close.MouseButton1Click:Connect(function() gui:Destroy() end)
 task.spawn(function() while gui.Parent do update(); task.wait(1) end end)
-
-
-
-
-
-
-
-
-
-
