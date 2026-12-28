@@ -44,8 +44,13 @@ local function label(p, value, pos, size, color, fontSize)
  local t = Instance.new("TextLabel"); t.BackgroundTransparency = 1; t.Position = pos; t.Size = size; t.Text = value; t.TextColor3 = color; t.TextSize = fontSize; t.Font = Enum.Font.GothamBold; t.Parent = p; return t
 end
 local frame = Instance.new("Frame")
--- Nut An/Hien nam canh nut X va luon di theo menu khi keo.
--- Nut nam ngoai frame de van con khi an bang thong tin.
+frame.Size = UDim2.fromOffset(220,284); frame.Position = UDim2.new(0.5,-110,0,40); frame.BackgroundColor3 = Color3.fromRGB(16,23,39); frame.BorderSizePixel=0; frame.Active=true; frame.Draggable=true; frame.Parent=gui; rounded(frame,12)
+local stroke=Instance.new("UIStroke"); stroke.Color=Color3.fromRGB(35,47,70); stroke.Thickness=1; stroke.Parent=frame
+local function button(text, pos, size)
+ local b=Instance.new("TextButton"); b.Position=pos; b.Size=size; b.BackgroundColor3=Color3.fromRGB(35,47,70); b.TextColor3=Color3.new(1,1,1); b.Text=text; b.TextSize=11; b.Font=Enum.Font.GothamBold; b.Parent=frame; rounded(b,5); return b
+end
+local close=button("×",UDim2.new(1,-22,0,-22),UDim2.fromOffset(20,18)); close.TextSize=18
+-- Nut An/Hien nam ngoai frame de van co the mo lai khi menu dang an.
 local toggle = Instance.new("TextButton")
 toggle.Name = "ToggleShardMenu"
 toggle.Size = UDim2.fromOffset(34,18)
@@ -57,24 +62,21 @@ toggle.Font = Enum.Font.GothamBold
 toggle.ZIndex = 20
 toggle.Parent = gui
 rounded(toggle,5)
+
 local function followMenu()
-    local p = frame.AbsolutePosition
-    local sz = frame.AbsoluteSize
-    toggle.Position = UDim2.fromOffset(p.X + sz.X - 60, p.Y - 22)
+ local p = frame.AbsolutePosition
+ local sz = frame.AbsoluteSize
+ toggle.Position = UDim2.fromOffset(p.X + sz.X - 60, p.Y - 22)
 end
+
 followMenu()
 frame:GetPropertyChangedSignal("Position"):Connect(followMenu)
 frame:GetPropertyChangedSignal("Size"):Connect(followMenu)
+
 toggle.MouseButton1Click:Connect(function()
-    frame.Visible = not frame.Visible
-    toggle.Text = frame.Visible and "Ẩn" or "Mở"
+ frame.Visible = not frame.Visible
+ toggle.Text = frame.Visible and "Ẩn" or "Mở"
 end)
-frame.Size = UDim2.fromOffset(220,284); frame.Position = UDim2.new(0.5,-110,0,40); frame.BackgroundColor3 = Color3.fromRGB(16,23,39); frame.BorderSizePixel=0; frame.Active=true; frame.Draggable=true; frame.Parent=gui; rounded(frame,12)
-local stroke=Instance.new("UIStroke"); stroke.Color=Color3.fromRGB(35,47,70); stroke.Thickness=1; stroke.Parent=frame
-local function button(text, pos, size)
- local b=Instance.new("TextButton"); b.Position=pos; b.Size=size; b.BackgroundColor3=Color3.fromRGB(35,47,70); b.TextColor3=Color3.new(1,1,1); b.Text=text; b.TextSize=11; b.Font=Enum.Font.GothamBold; b.Parent=frame; rounded(b,5); return b
-end
-local close=button("×",UDim2.new(1,-22,0,-22),UDim2.fromOffset(20,18)); close.TextSize=18
 local colors={
  {"Yellow",Vector2.new(125,185),Vector2.new(335,355)},
  {"Orange",Vector2.new(515,185),Vector2.new(310,355)},
@@ -100,7 +102,7 @@ local selected="AUTO"
 local function readShard(o)
  if not o:IsA("ValueBase") or type(o.Value) ~= "number" then return nil end
  local color, fruit = o.Name:match("^([^:]+):(.+)$")
- if not color then return nil end
+ if not color then return "Prismatic", o.Name end
  local key = color:lower():gsub("[%s_%-]", "")
  local aliases = {yellow="Yellow", orange="Orange", green="Green", blue="Blue", prismatic="Prismatic", prism="Prismatic", rainbow="Prismatic", rainbowshard="Prismatic", prismaticshard="Prismatic"}
  return aliases[key] or color, fruit
